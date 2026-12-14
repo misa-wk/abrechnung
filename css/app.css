@@ -1,0 +1,298 @@
+:root {
+  --bg: #e8eaee; /* vorher #f6f7f9 */ --fl: #ffffff; --tx: #1d2330; --tx2: #5b6475; --linie: #e3e6eb;
+  --akzent: #1f5fa8; --akzent-hell: #e8f0fa; --gut: #1a7f37; --schlecht: #c62828; --warn: #b26a00;
+  --we: #f1f3f6; --ft: #fff4e5; --ur: #eaf6ee;
+  font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--tx); background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+/* ---------- Grauer Kopfbereich (Kopfzeile + Monatsleiste mit Reitern) ---------- */
+:root { --grau: #5e5e5e; --grau-text: #ffffff; --grau-text2: #d8d8d8; --wk-rot: #e2001a; }
+.kopf { display: flex; align-items: center; gap: 16px; padding: 14px 20px 12px; background: var(--grau); color: var(--grau-text); position: sticky; top: 0; z-index: 5;
+  border-bottom: 1px solid rgba(255,255,255,.38); }   /* durchgehende Trennlinie über die ganze Fensterbreite */
+.marke { font-weight: 700; font-size: 24px; letter-spacing: .2px; margin-right: 8px; }
+.logo { margin-left: 8px; background: var(--wk-rot); color: #fff; font: 900 22px/1 "Arial Black", Arial, sans-serif; letter-spacing: .5px; padding: 5px 14px 4px; outline: 1px solid rgba(255,255,255,.55); outline-offset: -3px; user-select: none; }
+.logo-bild { height: 27px; width: auto; margin-left: 8px; display: block; }   /* Firmenlogo (Firma.png, 261×33 – scharf auch auf hochauflösenden Bildschirmen) */
+.hauptnav { display: flex; gap: 4px; }
+.hauptnav button { border: 0; background: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; color: var(--grau-text2); }
+.hauptnav button:hover { color: #fff; background: rgba(255,255,255,.10); }
+.hauptnav button.aktiv { background: rgba(255,255,255,.20); color: #fff; }
+.dateistatus { margin-left: auto; color: var(--grau-text2); font-size: 13px; }
+.dateistatus .warn { color: #ffd08a; }
+.knopf { border: 1px solid var(--linie); background: var(--fl); padding: 6px 12px; border-radius: 6px; cursor: pointer; font: inherit; color: var(--tx); }
+.knopf:hover { border-color: var(--akzent); color: var(--akzent); }
+.kopf .knopf, .leiste .knopf { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); color: #fff; }
+.kopf .knopf:hover, .leiste .knopf:hover { background: rgba(255,255,255,.24); border-color: #fff; color: #fff; }
+a.knopf.pdf-knopf { text-decoration: none; margin-left: 10px; font-size: 14px; padding: 4px 10px; white-space: nowrap; }
+.kopf .knopf:disabled { opacity: .4; }
+main { padding: 0 20px 12px; max-width: 1500px; margin: 0 auto; }
+#inhalt > :last-child { margin-bottom: 0; }   /* unten nur 12 px Abstand zum Fensterrand – mehr Platz für die Tabellen */
+/* Jahr/Gesamt: so breit wie die Tabelle (höchstens Fensterbreite), mindestens wie die übrigen Ansichten */
+main.breit { max-width: none; width: fit-content; min-width: min(1500px, 100%); box-sizing: border-box; }
+.leer { text-align: center; padding: 80px 20px; color: var(--tx2); }
+/* Monatsleiste: grau über die ganze Fensterbreite, schließt nahtlos an die Kopfzeile an */
+.leiste { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 0; padding: 12px 0 18px;
+  color: #fff;
+  /* grau über die ganze Fensterbreite, darunter 18 px Streifen in Hintergrundfarbe (deckt beim Scrollen den Inhalt ab);
+     border-image ragt seitlich hinaus, ohne einen waagerechten Scrollbalken zu erzeugen */
+  border-image: linear-gradient(var(--grau) calc(100% - 18px), var(--bg) 0) fill 0 / 0 / 0 100vmax;
+  position: sticky; top: var(--kopf-h, 57px); z-index: 4; }   /* bleibt beim Scrollen unter der Kopfzeile stehen – nur der Inhalt scrollt */
+.leiste:not(:has(.reiter)) { padding-bottom: 32px; }
+.leiste h1 { font-size: 20px; margin: 0 8px; min-width: 190px; text-align: center; color: #fff; }
+.leiste .wahl, .leiste .titelwort { color: #fff; }
+.leiste .wahl:hover, .leiste .wahl:focus { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); }
+.leiste .wahl option { color: var(--tx); }
+/* Reiter wie Karteikarten: aktiver Reiter hell und mit dem Inhalt verbunden */
+.reiter { display: flex; gap: 2px; flex-basis: 100%; order: 10; margin-top: 10px; }
+.reiter button { border: 0; background: none; padding: 9px 16px 10px; border-radius: 6px 6px 0 0; cursor: pointer; font: inherit; font-weight: 600; color: var(--grau-text2); }
+.reiter button:hover { color: #fff; background: rgba(255,255,255,.10); }
+.reiter button.aktiv { background: var(--bg); color: var(--tx); }
+.karte { background: var(--fl); border: 1px solid var(--linie); border-radius: 8px; padding: 14px; margin-bottom: 16px; overflow-x: auto; }
+.karte h2 { font-size: 15px; margin: 0 0 10px; }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.kachel { background: var(--fl); border: 1px solid var(--linie); border-radius: 8px; padding: 10px 12px; }
+.kachel .wert { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kachel .titel { color: var(--tx2); font-size: 12px; line-height: 1.4; min-height: 2.8em; }   /* immer 2 Zeilen hoch → Werte stehen auf einer Linie */
+.kachel .unter { color: var(--tx2); font-size: 11px; margin-top: 2px; }
+.kachel.warn { border-color: #d98c00; background: #fff6e0; }
+.kachel-mit-knopf { display: flex; flex-direction: column; }
+.kachel-knopf { margin-top: auto; align-self: flex-start; background: none; border: 0; border-top: 1px solid var(--linie);
+  width: 100%; text-align: left; padding: 6px 0 0; font: inherit; font-size: 12px; color: var(--tx2); cursor: pointer; }
+.kachel-knopf:hover { color: var(--tx, #222); text-decoration: underline; }
+#zrDialog .check { display: flex; gap: 6px; align-items: center; margin: 8px 0; }
+table.tab { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.tab th, .tab td { padding: 4px 8px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
+.tab th { font-size: 12px; color: var(--tx2); font-weight: 600; text-align: right; background: var(--fl); position: sticky; top: 0; z-index: 1; }
+/* Scrollbereich je Tabelle (Höhe setzt app.js, damit alle Tabellen ins Fenster passen) – Überschriften bleiben oben stehen */
+.tab-scroll { overflow: auto; }
+.tab-scroll th { box-shadow: inset 0 -1px 0 var(--linie); }
+.tab td { text-align: right; }
+.tab .l { text-align: left; }
+.tab tr.we td { background: var(--we); }
+.tab tr.ft td { background: var(--ft); }
+.tab tr.ur td { background: var(--ur); }
+.tab th.summenspalte { color: var(--tx); }
+.tab td.summenspalte { font-weight: 600; background: rgba(31, 95, 168, .05); }
+.tab tr.summe td { font-weight: 700; border-top: 2px solid var(--tx2); }
+/* Voreinstellungen */
+.vor-person { display: flex; gap: 24px; flex-wrap: wrap; }
+.vor-person label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--tx2); }
+.vor-person input { font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid var(--linie); border-radius: 5px; min-width: 220px; color: var(--tx); }
+.vor-neu { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 14px; }
+.vor-neu select, .vor-neu input { font: inherit; padding: 4px 6px; border: 1px solid var(--linie); border-radius: 5px; }
+.vor-neu input { width: 80px; }
+.vor-tab tr.vor-gruppe td { font-weight: 700; background: rgba(0, 0, 0, .04); padding-top: 8px; }
+.vor-tab th { white-space: nowrap; }
+.vor-eingabe { width: 96px; text-align: right; font: inherit; padding: 3px 6px; border: 1px solid var(--linie); border-radius: 4px; background: #fff; }
+.vor-eingabe:focus { outline: 2px solid rgba(31, 95, 168, .35); border-color: rgba(31, 95, 168, .6); }
+.vor-eingabe.vor-anders { background: #fff4d6; border-color: #e0b44a; font-weight: 600; }
+.ein-raster { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+.ein-raster label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--tx2); }
+.ein-raster .vor-eingabe { width: 120px; }
+/* Fenster „Eingaben“: alle Felder auf einer Linie, gleich groß */
+#einDialog .ein-raster { display: grid; grid-template-columns: repeat(3, 190px) 1fr; gap: 20px; align-items: start; margin-bottom: 12px; }
+#einDialog .ein-raster label + label { margin-top: 0; }
+#einDialog .ein-raster label, #einDialog .ein-titel { font-size: 13px; color: var(--tx2); gap: 4px; margin: 0; }
+#einDialog .ein-titel { margin-bottom: 4px; }
+#einDialog .ein-raster .vor-eingabe { width: 100%; box-sizing: border-box; height: 38px; font-size: 16px; padding: 6px 8px; }
+#einDialog .ein-zeile select { height: 38px; font-size: 14px; }
+#einDialog .ein-zeile .vor-eingabe { width: 110px; }
+#einDialog .klein-knopf { height: 38px; padding: 0 12px; }
+.ein-titel { font-size: 13px; color: var(--tx2); margin-bottom: 4px; }
+.ein-zeile { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; font-size: 13px; }
+.ein-zeile select { font: inherit; padding: 3px 4px; border: 1px solid var(--linie); border-radius: 4px; }
+.hinweis.warn { color: #9a6700; }
+.vor-feiertage { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.vor-feiertage .tab { width: auto; min-width: 300px; }
+.vor-entf { border: 0; background: none; color: var(--tx2); cursor: pointer; font-size: 12px; padding: 0 2px; }
+.vor-entf:hover { color: #c0392b; }
+.tab tr.zwischensumme td { font-weight: 600; background: var(--akzent-hell); }
+.tab td.abw { color: var(--warn); }
+.tab .neg { color: var(--schlecht); }
+.tab .pos { color: var(--gut); }
+.hinweis { color: var(--tx2); font-size: 12px; margin-top: 8px; }
+.markiert { outline: 2px solid var(--warn); outline-offset: -2px; }
+.knopf.primaer { background: var(--akzent); color: #fff; border-color: var(--akzent); }
+.knopf.primaer:hover { background: #174a85; color: #fff; }
+.knopf.gross { font-size: 16px; padding: 10px 20px; }
+.knopf:disabled { opacity: .45; cursor: default; }
+.warn { color: var(--warn); }
+.klein { font-size: 12px; color: var(--tx2); }
+.badge { display: inline-block; font-size: 11px; background: var(--akzent-hell); color: var(--akzent); border-radius: 4px; padding: 0 4px; }
+.tab tr.klickbar { cursor: pointer; }
+.tab tr.klickbar:hover td { background: var(--akzent-hell); }
+.tab td.geaendert-zelle { background: #fff4d6; font-weight: 600; }
+.tab tr.heute td:first-child { box-shadow: inset 3px 0 0 var(--akzent); font-weight: 600; }
+.tab td.notiz { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.tab tr.grau td { color: var(--tx2); }
+.tab tr.neu td { background: #eef8f0; }
+.tab tr.warnzeile td { background: var(--ft); color: var(--warn); }
+/* Knopf „N2F öffnen“ in den N2F-Farben: weißes Logo auf Orange (Logo wird von n2f.com geladen, ohne Internet steht „N2F“ da) */
+a.knopf.n2f-link { text-decoration: none; white-space: nowrap; background: #f47b20; border-color: #e06a10; color: #fff; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px; }
+a.knopf.n2f-link:hover { background: #e06a10; border-color: #c95c0a; color: #fff; }
+a.knopf.n2f-link img { height: 18px; width: auto; display: block; }
+.tab td.satz { white-space: nowrap; color: var(--tx2); }
+.tab td.satz.mehrtaegig { color: var(--akzent); }
+/* Abgleich mit der Stempelkarte der Lohnbuchhaltung */
+.tab td.lb-abw { background: #fde4e4 !important; color: var(--schlecht); font-weight: 600; cursor: help; box-shadow: inset 0 0 0 1px #f1b5b5; }
+.tab tr.lb-tag td:first-child { box-shadow: inset 3px 0 0 var(--schlecht); }
+.lb-hinweis { color: var(--schlecht); font-size: 12px; cursor: help; white-space: nowrap; }
+.lb-karte.lb-ok { border-color: #b7dfc3; background: #f3fbf5; }
+.lb-karte.lb-fehler { border-color: #f1b5b5; background: #fff8f8; }
+.lb-karte h2 { font-size: 15px; }
+.lb-liste { margin: 8px 0 6px; padding-left: 20px; columns: 2 420px; column-gap: 28px; }
+.lb-liste li { margin: 2px 0; break-inside: avoid; }
+.lb-karte details { margin-top: 6px; }
+.lb-karte summary { cursor: pointer; color: var(--akzent); }
+.lb-summen { border-collapse: collapse; margin-top: 6px; }
+.lb-summen td, .lb-summen th { padding: 2px 12px; text-align: right; border-bottom: 1px solid var(--linie); }
+.lb-summen .l { text-align: left; }
+.lb-summen tr.lb-zeile td { background: #fde4e4; }
+.titelwahl { display: flex; align-items: center; gap: 6px; margin: 0 6px; }
+.titelwahl .titelwort { font-size: 20px; font-weight: 600; }
+.wahl { font: inherit; font-size: 18px; font-weight: 600; color: var(--tx); border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 2px 4px; cursor: pointer; }
+.wahl:hover, .wahl:focus { border-color: var(--linie); background: var(--fl); }
+.klein-knopf { font-size: 13px; padding: 4px 10px; }
+.info { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 3px; border-radius: 50%; border: 1px solid var(--akzent); background: var(--fl); color: var(--akzent); font: 600 10px/1 Georgia, serif; font-style: italic; cursor: pointer; padding: 0; vertical-align: 1px; }
+.info:hover { background: var(--akzent); color: #fff; }
+.infobox { position: absolute; z-index: 30; max-width: 340px; background: #fffdf3; border: 1px solid #e6d9a8; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+.infobox b { display: block; margin-bottom: 4px; }
+.tip { cursor: help; border-bottom: 1px dotted #9aa3ad; }
+.belegkopf { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.belegkopf label { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; color: var(--tx); }
+.belegzeile { display: flex; gap: 8px; margin-top: 8px; }
+.belegzeile select { font: inherit; padding: 4px 6px; border: 1px solid var(--linie); border-radius: 6px; }
+#belegTabelle input { width: 110px; font: inherit; font-size: 14px; padding: 3px 6px; text-align: right; border: 1px solid var(--linie); border-radius: 4px; font-variant-numeric: tabular-nums; }
+#belegTabelle input.schmal { width: 70px; }
+#belegTabelle input.fehler { border-color: var(--schlecht); background: #fdecec; }
+#belegTabelle .roh { max-width: 260px; overflow: hidden; text-overflow: ellipsis; color: var(--tx2); font-size: 11px; }
+.kontrollen { margin-top: 10px; font-size: 13px; }
+.kontrollen div { padding: 2px 0; }
+.kontrollen .ok::before { content: "✓ "; color: var(--gut); font-weight: 700; }
+.kontrollen .nok::before { content: "✗ "; color: var(--schlecht); font-weight: 700; }
+.dialog textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--linie); border-radius: 6px; resize: vertical; }
+.dialog label + label { margin-top: 10px; }
+.diff { font-weight: 600; }
+.aktion-knopf { font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 5px; border: 1px solid var(--linie); background: var(--fl); cursor: pointer; margin: 1px 2px; }
+.aktion-knopf:hover { border-color: var(--akzent); color: var(--akzent); }
+.status-ok { color: var(--gut); }
+.status-uebernommen { color: var(--akzent); }
+.status-offen { color: var(--warn); }
+.offenbox { background: var(--ft); border: 1px solid #f0d9a8; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; }
+.offenbox h2 { font-size: 15px; margin: 0 0 6px; }
+.offenbox table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.offenbox td { padding: 3px 6px; border-top: 1px solid #f0d9a8; }
+.kartenkopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.kartenkopf h2 { margin: 0; }
+.schalter { font-size: 13px; color: var(--tx2); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.leiste2 { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.meldung { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--tx); color: #fff; padding: 8px 16px; border-radius: 6px; opacity: 0; transition: .2s; pointer-events: none; z-index: 20; }
+.meldung.sichtbar { opacity: 1; transform: translateX(-50%); }
+.meldung.gut { background: var(--gut); }
+.dialog { border: 0; border-radius: 10px; padding: 20px 22px; width: min(620px, 95vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.dialog.breit { width: min(1100px, 96vw); }
+.dialog::backdrop { background: rgba(20,25,35,.10); }
+.dialog h2 { margin: 0 0 12px; font-size: 18px; }
+/* Titelzeile als Griff zum Verschieben */
+.dialog h2.griff { cursor: move; user-select: none; margin: -20px -22px 12px; padding: 14px 22px 10px; border-radius: 10px 10px 0 0; background: var(--bg); border-bottom: 1px solid var(--linie); }
+.dialog h2.griff::after { content: "⠿ verschieben"; float: right; font-size: 12px; font-weight: 400; color: var(--tx2); margin-top: 4px; }
+.zeitbloecke { display: flex; flex-direction: column; gap: 8px; }
+.zeitblock { display: grid; grid-template-columns: 1fr 1fr 34px; gap: 10px; align-items: end; }
+.zeitblock .entfernen { height: 36px; border: 1px solid var(--linie); background: var(--fl); border-radius: 6px; cursor: pointer; color: var(--tx2); font-size: 16px; }
+.zeitblock .entfernen:hover { color: var(--schlecht); border-color: var(--schlecht); }
+.knopf.plus { margin: 8px 0 6px; font-size: 13px; padding: 4px 10px; color: var(--akzent); border-style: dashed; }
+.zeitraster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 8px; }
+.zeitraster.zwei-spalten { grid-template-columns: 1fr 2fr; margin-top: 12px; }
+.dialog .zeitraster > label + label { margin-top: 0; }   /* Felder nebeneinander: gleiche Höhe (kein Abstand wie bei Feldern untereinander) */
+.dialog label { display: flex; flex-direction: column; font-size: 12px; color: var(--tx2); gap: 3px; }
+.dialog input, .dialog select { font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid var(--linie); border-radius: 6px; color: var(--tx); }
+.dialog input:focus, .dialog select:focus { outline: 2px solid var(--akzent); border-color: var(--akzent); }
+.dialog input.fehler { border-color: var(--schlecht); background: #fdecec; }
+.einsatz { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: end; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--linie); }
+.einsatz .klein { grid-column: 1 / -1; }
+.einsatz[hidden] { display: none; }
+.dialog label.check { flex-direction: row; align-items: center; gap: 6px; font-size: 14px; color: var(--tx); }
+.dialog label.check input { width: 18px; height: 18px; }
+.korrektur { margin-top: 12px; font-size: 13px; }
+.korrektur summary { cursor: pointer; color: var(--tx2); }
+.korrraster { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
+.korrraster input { font-size: 14px; padding: 4px 6px; }
+.vorschau { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; padding: 8px 10px; background: var(--bg); border-radius: 6px; min-height: 20px; font-variant-numeric: tabular-nums; }
+.fehlertext { color: var(--schlecht); margin-top: 8px; min-height: 18px; }
+.knopfreihe { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+.knopfreihe .abstand { flex: 1; }
+.tabellenbox { max-height: 60vh; overflow: auto; border: 1px solid var(--linie); border-radius: 6px; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 1000px) { .zwei { grid-template-columns: 1fr; } }
+
+/* abgeschlossener Monat (Verdienstabrechnung festgeschrieben) */
+.abgeschlossen-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; padding: 10px 14px;
+  background: #eef6ee; border: 1px solid #b9d8b9; border-radius: 8px; }
+
+/* Monate (Jahrestabelle) und Jahre (Gesamtübersicht) als kleine Knöpfe statt blauer Links */
+.tab a[data-aktion="monat"], .tab a[data-aktion="jahr"] { display: inline-block; min-width: 76px; padding: 2px 10px; border: 1px solid var(--linie);
+  border-radius: 6px; background: var(--fl); color: var(--tx); text-decoration: none; font-weight: 600; }
+.tab a[data-aktion="jahr"] { min-width: 44px; text-align: center; }
+.tab a[data-aktion="monat"]:hover, .tab a[data-aktion="jahr"]:hover { background: var(--we); border-color: var(--tx2); }
+
+/* Reisekosten / Auslagen als bezahlt bestätigt: Summenzeile hellgrün */
+.tab tr.summe.bezahlt td { background: #e3f4e6; }
+.bezahlt-marke { color: var(--gut); font-weight: 600; font-size: 13px; }
+.klein-knopf { padding: 3px 10px; font-size: 12px; }
+.kartenkopf .knopf, .kartenkopf .bezahlt-marke { margin-left: 8px; }
+
+/* ---------- iPad und Handy ---------- */
+button, a.knopf { touch-action: manipulation; }
+.kopf { padding-top: max(14px, env(safe-area-inset-top)); }
+@media (max-width: 1100px) {   /* Jahr/Gesamt: Tabelle wischt in sich, nicht die ganze Seite; erste Spalte bleibt stehen */
+  main.breit { width: auto; min-width: 0; }
+  main.breit .tab-scroll td:first-child, main.breit .tab-scroll th:first-child { position: sticky; left: 0; z-index: 1; background: var(--fl); }
+  main.breit .tab-scroll th:first-child { z-index: 2; }
+}
+@media (max-width: 900px) {
+  .kopf { flex-wrap: wrap; gap: 6px 10px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); }
+  .marke { font-size: 19px; margin-right: 0; }
+  .logo-bild { height: 18px; margin-left: 0; }
+  main { padding: 0 12px 12px; }
+  .leiste2 { flex-wrap: wrap; }
+  .dialog.breit { width: 96vw; }
+  #einDialog .ein-raster { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .hauptnav { order: 5; flex-basis: 100%; gap: 2px; }
+  .hauptnav button { flex: 1 1 auto; padding: 8px 4px; font-size: 14px; }
+  .dateistatus { font-size: 12px; }
+  .leiste { gap: 6px; padding-top: 8px; }
+  .titelwahl { margin: 0; flex-wrap: wrap; }
+  .reiter { margin-top: 4px; }
+  .reiter button { flex: 1 1 auto; padding: 9px 6px 10px; font-size: 13px; }
+  .karte { padding: 10px; }
+  .kacheln { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kachel { padding: 8px 10px; }
+  .kachel .wert { font-size: 18px; }
+  .tab th, .tab td { padding: 7px 7px; }            /* größere Zeilen zum Antippen */
+  .tab-scroll td:first-child, .tab-scroll th:first-child { position: sticky; left: 0; z-index: 1; }   /* Datum bleibt beim Wischen stehen */
+  .tab-scroll td:first-child { background: var(--fl); }
+  .tab-scroll th:first-child { z-index: 2; }
+  .kartenkopf { flex-wrap: wrap; }
+  .lb-liste { columns: 1; }
+  .dialog { width: 96vw; max-width: 96vw; padding: 14px; max-height: 94vh; max-height: 94dvh; }
+  .dialog h2.griff { margin: -14px -14px 10px; padding: 12px 14px 8px; cursor: default; }
+  .dialog h2.griff::after { content: none; }
+  .knopfreihe { flex-wrap: wrap; }
+  .knopfreihe .abstand { display: none; }
+  .knopfreihe .knopf { flex: 1 1 40%; min-height: 42px; }
+  .korrraster { grid-template-columns: repeat(3, 1fr); }
+  .zeitraster.zwei-spalten, #einDialog .ein-raster { grid-template-columns: 1fr; }
+  .belegkopf, .belegzeile { flex-wrap: wrap; }
+  .vor-feiertage .tab { min-width: 0; }
+}
+/* Eingaben ab 16 px Schrift, sonst zoomt das iPad/iPhone beim Antippen hinein */
+@media (pointer: coarse) {
+  .vor-eingabe, .vor-neu select, .vor-neu input, .vor-person input, .korrraster input, #belegTabelle input, .belegzeile select, .dialog textarea { font-size: 16px !important; }
+}
+.zeitblock { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; }
+.zeitblock input, .zeitraster input, .zeitraster select, .korrraster input { width: 100%; min-width: 0; }
+/* Handy quer: Kopf nicht festhalten, sonst bleibt für den Inhalt kaum Platz */
+@media (max-height: 480px) { .kopf, .leiste { position: static; } }

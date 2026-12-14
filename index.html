@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abrechnung</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#5e5e5e">
+<meta name="apple-mobile-web-app-title" content="Abrechnung">
+<link rel="stylesheet" href="css/app.css?v=202612141424">
+</head>
+<body>
+<header class="kopf">
+  <div class="marke">Abrechnung</div>
+  <nav class="hauptnav" id="hauptnav">
+    <button data-ansicht="monat" class="aktiv">Monat</button>
+    <button data-ansicht="jahr">Jahr</button>
+    <button data-ansicht="gesamt">Gesamt</button>
+    <button data-ansicht="voreinstellungen">Voreinstellungen</button>
+  </nav>
+  <div class="dateistatus" id="dateistatus">Keine Daten geladen</div>
+  <button class="knopf" id="btnSpeichern" hidden title="Strg+S">Jetzt speichern</button>
+  <button class="knopf" id="btnAnmelden" hidden>Neu anmelden</button>
+  <button class="knopf" id="btnAbmelden" hidden>Abmelden</button>
+  <button class="knopf" id="btnOeffnen">Datenordner öffnen …</button>
+</header>
+<main id="inhalt">
+  <section class="leer">
+    <h1>Willkommen</h1>
+    <p>Öffne deinen Datenordner <code>daten</code> (darin liegt <code>abrechnung-daten.json</code>), um zu beginnen.</p>
+  </section>
+</main>
+<div id="meldung" class="meldung"></div>
+<input type="file" id="n2fInput" accept="application/pdf,.pdf" hidden>
+<input type="file" id="skInput" accept="application/pdf,.pdf" hidden>
+
+<!-- Tag bearbeiten -->
+<dialog id="tagDialog" class="dialog">
+  <form method="dialog" onsubmit="return false">
+    <h2 id="tagTitel">Tag</h2>
+    <div id="zeitBloecke" class="zeitbloecke"></div>
+    <button type="button" class="knopf plus" id="btnZeitraumPlus" title="Weiteren Zeitraum hinzufügen (Taste +)">+ weiterer Zeitraum</button>
+    <div class="hinweis">Nur Ziffern tippen: <b>7</b> → 07:00 · <b>15,3</b> → 15:30 · <b>15,45</b> → 15:45 · Ende um Mitternacht: <b>24</b>. <b>Enter</b> = nächstes Feld · <b>+</b> = weiterer Zeitraum · <b>Strg+Enter</b> = speichern &amp; nächster Tag.</div>
+    <div class="zeitraster zwei-spalten">
+      <label>Abwesenheit<select id="f_abw"></select></label>
+      <label>Notiz<input id="f_notiz" autocomplete="off"></label>
+    </div>
+    <!-- Reisekosten kommen ab 12/2026 nur noch über den N2F-Import; das Häkchen „Reisekosten Firma“ wird nicht mehr angeboten -->
+    <div class="einsatz" hidden>
+      <label class="check"><input type="checkbox" id="f_einsatz"> Reisekosten Firma (eintägig, <span id="satzText">14 €</span>)</label>
+      <label>Einsatzort<input id="f_einsatzort" list="orteListe" autocomplete="off"></label>
+      <datalist id="orteListe"></datalist>
+      <div class="klein" id="einsatzHinweis"></div>
+    </div>
+    <details id="korrDetails" class="korrektur">
+      <summary>Korrekturwerte (Stunden, werden zum berechneten Wert addiert)</summary>
+      <div class="korrraster">
+        <label>Pause<input data-korr="pause" inputmode="decimal"></label>
+        <label>Glz<input data-korr="gleitzeit" inputmode="decimal"></label>
+        <label>GZ-Konto<input data-korr="gzKonto" inputmode="decimal"></label>
+        <label>301<input data-korr="301" inputmode="decimal"></label>
+        <label>302<input data-korr="302" inputmode="decimal"></label>
+        <label>309<input data-korr="309" inputmode="decimal"></label>
+        <label>310<input data-korr="310" inputmode="decimal"></label>
+        <label>311<input data-korr="311" inputmode="decimal"></label>
+        <label>320<input data-korr="320" inputmode="decimal"></label>
+        <label>322<input data-korr="322" inputmode="decimal"></label>
+        <label>325<input data-korr="325" inputmode="decimal"></label>
+        <label>380<input data-korr="380" inputmode="decimal"></label>
+      </div>
+    </details>
+    <div class="vorschau" id="tagVorschau"></div>
+    <div class="fehlertext" id="tagFehler"></div>
+    <div class="knopfreihe">
+      <button type="button" class="knopf" id="btnTagLeeren">Tag leeren</button>
+      <span class="abstand"></span>
+      <button type="button" class="knopf" id="btnTagAbbrechen">Abbrechen</button>
+      <button type="button" class="knopf" id="btnTagOk">Übernehmen</button>
+      <button type="button" class="knopf primaer" id="btnTagWeiter">Speichern &amp; nächster Tag</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- N2F-Import -->
+<dialog id="n2fDialog" class="dialog breit">
+  <h2 id="n2fTitel">N2F-Import</h2>
+  <p id="n2fInfo"></p>
+  <div class="tabellenbox"><table class="tab" id="n2fTabelle"></table></div>
+  <div class="knopfreihe">
+    <span class="abstand"></span>
+    <button type="button" class="knopf" id="btnN2fAbbrechen">Abbrechen</button>
+    <button type="button" class="knopf primaer" id="btnN2fUebernehmen">Übernehmen</button>
+  </div>
+</dialog>
+
+<!-- Verdienstbeleg prüfen -->
+<input type="file" id="belegInput" accept="application/pdf,.pdf,image/*" hidden>
+<dialog id="belegDialog" class="dialog breit">
+  <h2 id="belegTitel">Verdienstbeleg prüfen</h2>
+  <div class="belegkopf">
+    <label>Abrechnungsmonat <select id="belegMonat"></select></label>
+    <span class="klein" id="belegInfo"></span>
+  </div>
+  <div class="hinweis">Bitte die erkannten Werte mit dem Papierbeleg vergleichen und falls nötig korrigieren (Beträge wie auf dem Beleg, z. B. <b>-1.234,56</b>). Die Rechenkontrollen unten helfen, Lesefehler zu finden.</div>
+  <div class="tabellenbox"><table class="tab" id="belegTabelle"></table></div>
+  <div class="belegzeile"><select id="belegNeueLa"></select><button type="button" class="knopf" id="btnBelegZeile">+ Zeile hinzufügen</button></div>
+  <div id="belegKontrollen" class="kontrollen"></div>
+  <div class="knopfreihe">
+    <button type="button" class="knopf" id="btnBelegLoeschen">Beleg dieses Monats löschen</button>
+    <span class="abstand"></span>
+    <button type="button" class="knopf" id="btnBelegAbbrechen">Abbrechen</button>
+    <button type="button" class="knopf primaer" id="btnBelegSpeichern">Beleg speichern</button>
+  </div>
+</dialog>
+
+<!-- Differenz offen lassen -->
+<dialog id="offenDialog" class="dialog">
+  <h2>Differenz offen lassen</h2>
+  <p id="offenText"></p>
+  <label>Notiz (Pflicht) – z. B. „Nachzahlung im Folgemonat zugesagt“<textarea id="offenNotiz" rows="3"></textarea></label>
+  <label>Nachzahlung erwartet mit der Abrechnung<input type="month" id="offenMonat"></label>
+  <div class="fehlertext" id="offenFehler"></div>
+  <div class="knopfreihe"><span class="abstand"></span>
+    <button type="button" class="knopf" id="btnOffenAbbrechen">Abbrechen</button>
+    <button type="button" class="knopf primaer" id="btnOffenOk">Offen lassen</button>
+  </div>
+</dialog>
+
+<!-- Zeile der Verdienstabrechnung bearbeiten -->
+<dialog id="zeDialog" class="dialog">
+  <h2 id="zeTitel">Zeile bearbeiten</h2>
+  <p id="zeInfo"></p>
+  <div class="zeitraster zwei-spalten">
+    <label>Richtiger Betrag € (z. B. laut Firmenabrechnung)<input id="zeKorrektur" inputmode="decimal" autocomplete="off"></label>
+    <label>Notiz<input id="zeNotiz" autocomplete="off"></label>
+  </div>  <div class="hinweis">Die Differenz zum bisherigen Betrag erscheint in der Spalte „Korrektur“. Änderungen in den Zeilen Gesamtbrutto (BRG),
+    Steuerbrutto (BSL), Lohnsteuer (LST/LSE), Auszahlungsbetrag (AZB) und Auslandszulage (677) fließen in die Kacheln sowie in die
+    Jahres- und Gesamtübersicht ein. Abzüge wie die Lohnsteuer bitte mit Minus eingeben (wie in der Tabelle).</div>
+  <div class="fehlertext" id="zeFehler"></div>
+  <div class="knopfreihe">
+    <button type="button" class="knopf" id="btnZeZurueck">Ursprünglichen Wert wiederherstellen</button>
+    <span class="abstand"></span>
+    <button type="button" class="knopf" id="btnZeAbbrechen">Abbrechen</button>
+    <button type="button" class="knopf primaer" id="btnZeOk">Speichern</button>
+  </div>
+</dialog>
+
+<!-- Eingaben für die berechnete Verdienstabrechnung -->
+<dialog id="einDialog" class="dialog breit">
+  <h2 id="einTitel">Eingaben</h2>
+  <div id="einInhalt"></div>
+  <div class="knopfreihe"><span class="abstand"></span>
+    <button type="button" class="knopf primaer" id="btnEinOk">Schließen</button>
+  </div>
+</dialog>
+
+<!-- Zeitraum eintragen (Urlaub, Gleitzeit, Krank …) -->
+<dialog id="zrDialog" class="dialog">
+  <h2>Zeitraum eintragen</h2>
+  <div class="zeitraster zwei-spalten">
+    <label>Von<input type="date" id="zrVon"></label>
+    <label>Bis<input type="date" id="zrBis"></label>
+    <label>Art<select id="zrArt"></select></label>
+    <label>Notiz (optional)<input id="zrNotiz" autocomplete="off"></label>
+  </div>
+  <p class="hinweis">Eingetragen wird nur Montag bis Freitag – Wochenenden und Feiertage werden übersprungen.</p>
+  <div class="vorschau" id="zrVorschau"></div>
+  <div class="fehlertext" id="zrFehler"></div>
+  <div class="knopfreihe"><span class="abstand"></span>
+    <button type="button" class="knopf" id="btnZrAbbrechen">Abbrechen</button>
+    <button type="button" class="knopf primaer" id="btnZrOk">Eintragen</button>
+  </div>
+</dialog>
+
+<!-- Arbeitszeiten aus SAP Field Service übernehmen -->
+<dialog id="fsmDialog" class="dialog breit">
+  <h2>Arbeitszeiten aus Field Service</h2>
+  <div id="fsmInhalt"></div>
+  <div class="fehlertext" id="fsmFehler"></div>
+  <div class="knopfreihe"><span class="abstand"></span>
+    <button type="button" class="knopf" id="btnFsmAbbrechen">Abbrechen</button>
+    <button type="button" class="knopf primaer" id="btnFsmOk">Übernehmen</button>
+  </div>
+</dialog>
+
+<!-- Hinweis: Sozialversicherungswerte von der TK geladen -->
+<dialog id="svDialog" class="dialog">
+  <h2 id="svTitel">Neue Sozialversicherungswerte</h2>
+  <div id="svInhalt"></div>
+  <div class="knopfreihe"><span class="abstand"></span>
+    <button type="button" class="knopf primaer" id="btnSvOk">OK</button>
+  </div>
+</dialog>
+
+<script src="js/lohnsteuer.js?v=202612141424"></script>
+<script src="js/stunden.js?v=202612141424"></script>
+<script src="js/lohnarten.js?v=202612141424"></script>
+<script src="js/lohnabrechnung.js?v=202612141424"></script>
+<script src="js/zeiteingabe.js?v=202612141424"></script>
+<script src="js/onedrive-config.js?v=202612141424"></script>
+<script src="js/onedrive.js?v=202612141424"></script>
+<script src="js/speicher.js?v=202612141424"></script>
+<script src="js/n2f.js?v=202612141424"></script>
+<script src="js/stempelkarte-pdf.js?v=202612141424"></script>
+<script src="js/beleg.js?v=202612141424"></script>
+<script src="js/app.js?v=202612141424"></script>
+</body>
+</html>
