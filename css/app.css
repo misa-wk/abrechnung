@@ -68,6 +68,7 @@ table.tab { border-collapse: collapse; width: 100%; font-variant-numeric: tabula
 .tab-scroll th { box-shadow: inset 0 -1px 0 var(--linie); }
 .tab td { text-align: right; }
 .tab .l { text-align: left; }
+.tab .wt { display: inline-block; width: 1.9em; }   /* Wochentag: feste Breite, damit das Datum immer an derselben Stelle beginnt */
 .tab tr.we td { background: var(--we); }
 .tab tr.ft td { background: var(--ft); }
 .tab tr.ur td { background: var(--ur); }

@@ -21,6 +21,7 @@
   const fmtStd = n => (!n || Math.abs(n) < 0.0001) ? '' : fmtZahl(n, 2);
   const fmtEur = n => (n == null || isNaN(n) || Math.abs(n) < 0.005) ? '' : fmtZahl(n, 2) + ' €';
   const fmtDatum = d => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : '';
+  const tagHtml = d => `<span class="wt">${WT[Stunden.wochentag(d)]}</span> ${fmtDatum(d)}`;   // für Tabellen: Kürzel und Datum stehen jeweils genau untereinander
   const heuteIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const vz = n => n < 0 ? 'neg' : (n > 0 ? 'pos' : '');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -914,7 +915,7 @@
       const ta = lbAbw[t.datum] || {};
       const zelle = (f, inhalt, kl = '') => ta[f] ? `<td class="${kl} lb-abw" title="${esc(ta[f].text)}">${inhalt || '–'}</td>` : `<td class="${kl}">${inhalt}</td>`;
       const nurDort = LB_NUR_DORT.filter(([f]) => ta[f]).map(([f]) => ta[f].text);
-      zeilen += `<tr class="${klasse}${Object.keys(ta).length ? ' lb-tag' : ''}" ${hist ? '' : `data-aktion="tag" data-datum="${t.datum}"`}><td class="l">${WT[wt]} ${fmtDatum(t.datum)}</td>${zelle('zeiten', zeiten + einsatz, 'l')}${zelle('abw', esc(t.abw || ''), 'l abw')}` +
+      zeilen += `<tr class="${klasse}${Object.keys(ta).length ? ' lb-tag' : ''}" ${hist ? '' : `data-aktion="tag" data-datum="${t.datum}"`}><td class="l">${tagHtml(t.datum)}</td>${zelle('zeiten', zeiten + einsatz, 'l')}${zelle('abw', esc(t.abw || ''), 'l abw')}` +
         (w ? `${zelle('pause', fmtStd(w.pause))}${zelle('soll', fmtStd(soll))}${zelle('ist', fmtStd(w.ist))}${zelle('mehrarbeit', fmtStd(w.mehrarbeit))}${zelle('gleitzeit', fmtStd(w.gleitzeit), vz(w.gleitzeit))}${zelle('gzKonto', fmtStd(w.gzKonto))}` +
           `${zelle('l301', fmtStd(w.l301))}${zelle('l302', fmtStd(w.l302))}${zelle('l309_310', fmtStd(w.l309_310))}${zelle('l311', fmtStd(w.l311))}${zelle('l32x', fmtStd(w.l32x))}${zelle('l380', fmtStd(w.l380))}`
           : `${zelle('pause', '')}${zelle('soll', fmtStd(soll))}${['ist', 'mehrarbeit', 'gleitzeit', 'gzKonto', 'l301', 'l302', 'l309_310', 'l311', 'l32x', 'l380'].map(f => zelle(f, '')).join('')}`) +
@@ -1091,7 +1092,7 @@
       fsmPlan.push({ datum: f.datum, bloecke: f.bloecke, fsm, sk, abw: t.abw || '', leer, auftraege: f.auftraege || [] });
     }
     const zeilen = fsmPlan.map((p, i) => `<tr class="${p.leer ? 'neu' : 'warnzeile'}"><td><input type="checkbox" data-fsm="${i}" ${p.leer ? 'checked' : ''}></td>` +
-      `<td class="l">${datumKurz(p.datum)}</td><td class="l">${esc(p.sk)}${p.abw ? ` <span class="abw">${esc(p.abw)}</span>` : ''}</td><td class="l"><b>${esc(p.fsm)}</b></td>` +
+      `<td class="l">${tagHtml(p.datum)}</td><td class="l">${esc(p.sk)}${p.abw ? ` <span class="abw">${esc(p.abw)}</span>` : ''}</td><td class="l"><b>${esc(p.fsm)}</b></td>` +
       `<td class="l klein" title="${esc(p.auftraege.join('\n'))}">${esc(p.auftraege.map(a => a.split(' - ')[0]).join(', '))}</td></tr>`).join('');
     $('#fsmInhalt').innerHTML = (syncInfo ? `<div class="klein" style="margin-bottom:4px">${syncInfo}</div>` : '') + `<div class="klein">Zeitraum ${fmtDatum(von)}${von.slice(0, 4)} bis heute · Zeiten auf die Viertelstunde gerundet, ` +
       `aneinanderhängende Einsätze (auch Fahrtzeit) zu einem Block zusammengefasst. Pause rechnet die App wie immer selbst.</div>` +
@@ -1834,11 +1835,10 @@
       Die Mehrarbeitszuschläge (301–325) werden unverändert weitergeführt.</div></div>`;
     // Feiertage Berlin: aktuelles und nächstes Jahr
     const fj = Object.keys(zustand.daten.jahre).map(Number).filter(j => j >= new Date().getFullYear()).sort();
-    const wt = d => WT[Stunden.wochentag(d)];
     html += `<div class="karte"><h2>Feiertage Berlin</h2><div class="vor-feiertage">` + fj.map(j => {
       const liste = (zustand.daten.jahre[j].feiertage && zustand.daten.jahre[j].feiertage.length) ? zustand.daten.jahre[j].feiertage : feiertageBerlin(j);
       return `<table class="tab"><thead><tr><th class="l" colspan="2">${j}</th></tr></thead><tbody>` +
-        liste.map(f => `<tr><td class="l">${f.name}</td><td class="l">${wt(f.datum)} ${fmtDatum(f.datum)}${f.datum.slice(0, 4)}</td></tr>`).join('') + `</tbody></table>`;
+        liste.map(f => `<tr><td class="l">${f.name}</td><td class="l">${tagHtml(f.datum)}${f.datum.slice(0, 4)}</td></tr>`).join('') + `</tbody></table>`;
     }).join('') + `</div><div class="hinweis">Wird ein neues Jahr angelegt (Blättern mit ▶ oder „Heute“), werden diese Feiertage automatisch berechnet
       und als „FT“ in die Stempelkarte eingetragen. Ein einzelner Tag lässt sich dort wie gewohnt ändern.</div></div>`;
     return html;
