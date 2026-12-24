@@ -2207,19 +2207,20 @@
     catch (e) { alert('Die Zwischenablage konnte nicht gelesen werden. Bitte einfach Strg+V drücken.'); return; }
     if (!n2fTextEinfuegen(text)) alert('In der Zwischenablage ist keine N2F-Abrechnung.\n\nSo geht es: In N2F die Abrechnung öffnen (z. B. „2026/12 Auslagen“), Strg+A und Strg+C drücken, dann hier „Aus N2F einfügen“ oder Strg+V.');
   }
-  function n2fZeigen(bericht) {
+  function n2fZeigen(bericht, geteilt) {
     {
       const vonSeite = bericht.quelle === 'seite';
       // Reisekosten der Excel-Historie (Einsätze) zählen als schon vorhanden – ab 12/2026 gilt nur N2F
       const abgleich = N2F.abgleichen(bericht, zustand.daten.auslagen, zustand.daten.einsaetze.filter(e => e.datum && tagIstHistorie(e.datum)));
-      n2fErgebnis = { bericht, abgleich };
+      n2fErgebnis = { bericht, abgleich, geteilt };
       const neu = abgleich.filter(a => !a.vorhanden);
       $('#n2fTitel').textContent = `N2F-Abrechnung Nr. ${bericht.nr}${bericht.titel ? ' – ' + bericht.titel : ''}${vonSeite ? ' (aus der N2F-Seite)' : ''}`;
       const wo = vonSeite ? 'in N2F' : 'im PDF';
       $('#n2fInfo').innerHTML = `${bericht.posten.length} Belege, Summe ${fmtEur(bericht.summe)}` +
         (bericht.stimmig ? ` <span class="pos">✓ stimmt mit der Gesamtsumme ${wo} überein</span>` : ` <span class="neg">⚠ Gesamtsumme ${wo}: ${bericht.gesamt ? fmtEur(bericht.gesamt.brutto) : 'nicht gefunden'} – bitte prüfen</span>`) +
         `<br><b>${neu.length} neu</b>, ${abgleich.length - neu.length} bereits vorhanden.` +
-        (neu.length ? ` Die neuen Belege kommen in den Monat <b>${MONATE[zustand.monat - 1]} ${zustand.jahr}</b> (dort bezahlt).` : '');
+        (!neu.length ? '' : geteilt ? `<br><label>Bezahlt im Monat <select id="n2fMonat">${n2fMonatsliste()}</select></label>`
+          : ` Die neuen Belege kommen in den Monat <b>${MONATE[zustand.monat - 1]} ${zustand.jahr}</b> (dort bezahlt).`);
       $('#n2fTabelle').innerHTML = `<thead><tr><th class="l">Datum</th><th class="l">#</th><th class="l">Kategorie</th><th class="l">Beschreibung</th><th class="l">Kostenstelle / Auftrag</th><th>Brutto</th><th class="l">Status</th></tr></thead><tbody>` +
         abgleich.map(({ posten: p, vorhanden, grund, warnung }) => `<tr class="${vorhanden ? (warnung ? 'warnzeile' : 'grau') : 'neu'}"><td class="l">${fmtDatum(p.datum)}${p.datum.slice(2, 4)}</td><td class="l">${p.nr}</td><td class="l">${esc(p.kategorie)}</td><td class="l">${esc(p.beschreibung)}${p.zusatz ? `<div class="klein">${esc(p.zusatz)}</div>` : ''}</td>` +
           `<td class="l">${esc([p.kostenstelle, p.auftrag || p.aufwandskonto].filter(Boolean).join(' / '))}</td><td>${fmtEur(p.brutto) || '0,00 €'}</td><td class="l">${vorhanden ? esc(grund) : '<b>neu</b>'}${N2F.istAuslandszulage(p) ? ' · <span class="badge">→ Lohnabrechnung 677</span>' : ''}${N2F.istVerpflegung(p) ? ' · <span class="badge">→ Reisekosten</span>' : ''}</td></tr>`).join('') + '</tbody>';
@@ -2238,6 +2239,42 @@
     meldung(`${neu.length} Belege aus N2F in ${MONATE[zustand.monat - 1]} ${zustand.jahr} übernommen.`, 'gut');
   });
   $('#btnN2fAbbrechen').addEventListener('click', () => n2fDlg.close());
+
+  // ----- „Teilen“ am Handy: die PDF aus der N2F-App landet über sw.js im Zwischenspeicher und wird hier eingelesen -----
+  const TEILEN_SPEICHER = 'abrechnung-geteilt';   // gleicher Name wie in sw.js
+  /** Auswahl des Zahlmonats: drei Monate vor bis zwei nach dem geöffneten Monat, soweit es Daten dafür gibt */
+  function n2fMonatsliste() {
+    let h = '';
+    for (let i = -3; i <= 2; i++) {
+      const d = new Date(zustand.jahr, zustand.monat - 1 + i, 1), j = d.getFullYear(), m = d.getMonth() + 1;
+      if (zustand.daten.jahre[j]) h += `<option value="${monatsSchluessel(j, m)}"${i ? '' : ' selected'}>${MONATE[m - 1]} ${j}</option>`;
+    }
+    return h;
+  }
+  function n2fMonatOeffnen(key) {
+    const [j, m] = key.split('-').map(Number);
+    if (zustand.daten.jahre[j]) { zustand.jahr = j; zustand.monat = m; }
+    zustand.ansicht = 'monat'; zustand.reiter = 'reise'; zeichnen();
+  }
+  $('#n2fInfo').addEventListener('change', ev => { if (ev.target.id === 'n2fMonat') n2fMonatOeffnen(ev.target.value); });
+  async function geteiltEinlesen() {
+    if (!('caches' in window) || !zustand.daten) return;
+    if (new URLSearchParams(location.search).has('geteilt')) history.replaceState(null, '', location.pathname);
+    if (!(await caches.has(TEILEN_SPEICHER))) return;
+    const c = await caches.open(TEILEN_SPEICHER), dateien = [];
+    for (const k of await c.keys()) dateien.push(new File([await (await c.match(k)).blob()], decodeURIComponent(k.url.split('/').pop()), { type: 'application/pdf' }));
+    await caches.delete(TEILEN_SPEICHER);
+    for (const datei of dateien) {
+      try {
+        meldung('Geteilte PDF wird gelesen …');
+        if (await StempelkartePdf.istStempelkarte(datei)) { await stempelkarteEinlesen(datei); continue; }
+        const bericht = await N2F.lesen(datei);
+        n2fMonatOeffnen(bericht.monat || monatsSchluessel(zustand.jahr, zustand.monat));
+        n2fZeigen(bericht, true);
+        await new Promise(ok => n2fDlg.addEventListener('close', ok, { once: true }));   // mehrere PDFs nacheinander
+      } catch (e) { alert(`„${datei.name}“: ${e.message}`); }
+    }
+  }
 
   // =====================================================================
   // Alle Fenster (dialog.dialog) an der Titelzeile verschiebbar machen.
@@ -2286,6 +2323,7 @@
     }
     if (Speicher.onedrive) {   // Web-Version auf Laptop, iPad, Handy
       $('#btnOeffnen').hidden = true;
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* dann fehlt nur das Teilen */ });
       let hinweis = '';
       try {
         if (await OneDrive.rueckkehr() === 'fenster') { $('#inhalt').innerHTML = '<section class="leer"><h1>Angemeldet</h1><p>Dieses Fenster kann geschlossen werden.</p></section>'; return; }
@@ -2294,6 +2332,7 @@
           const daten = await OneDrive.laden();
           $('#btnAbmelden').hidden = false;
           laden(daten, 'OneDrive');
+          geteiltEinlesen().catch(e => alert('Teilen: ' + e.message));
           return;
         }
       } catch (e) { hinweis = e.message; }
